@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Profile UI Clone</title>
+<style>
+  :root{
+    --ig-black:#000;
+    --ig-white:#fff;
+    --ig-text:#262626;
+    --ig-secondary:#8e8e8e;
+    --ig-border:#dbdbdb;
+    --ig-bg:#fafafa;
+    --ig-blue:#0095f6;
+    --radius:8px;
+    --max-w:975px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:var(--ig-bg);
+    color:var(--ig-text);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ text-decoration:none; color:inherit; }
+  button{ font-family:inherit; cursor:pointer; }
+
+  /* ============ APP FRAME ============ */
+  .app{
+    max-width:420px;
+    margin:0 auto;
+    background:var(--ig-white);
+    min-height:100vh;
+    border-left:1px solid var(--ig-border);
+    border-right:1px solid var(--ig-border);
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ============ SCREEN SWITCHER (demo nav, not part of the IG UI) ============ */
+  .screen-tabs{
+    display:flex;
+    background:#111;
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  .screen-tabs button{
+    flex:1;
+    padding:12px 6px;
+    background:transparent;
+    color:#bbb;
+    border:none;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.02em;
+    border-bottom:3px solid transparent;
+  }
+  .screen-tabs button.active{
+    color:#fff;
+    border-bottom-color:var(--ig-blue);
+  }
+
+  .screen{ display:none; flex-direction:column; flex:1; }
+  .screen.active{ display:flex; }
+
+  /* ============ TOP BAR ============ */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 16px;
+    border-bottom:1px solid var(--ig-border);
+  }
+  .topbar .username{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:18px;
+    font-weight:600;
+  }
+  .topbar .icons{ display:flex; gap:20px; font-size:20px; }
+  .back-btn{ background:none; border:none; font-size:20px; }
+
+  /* ============ PROFILE HEADER ============ */
+  .profile-header{ padding:16px; }
+  .profile-top{
+    display:grid;
+    grid-template-columns:86px 1fr;
+    gap:20px;
+    align-items:center;
+  }
+  .avatar-ring{
+    width:86px; height:86px;
+    border-radius:50%;
+    padding:3px;
+    background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .avatar{
+    width:100%; height:100%;
+    border-radius:50%;
+    background:#fff;
+    padding:2px;
+  }
+  .avatar img{
+    width:100%; height:100%;
+    border-radius:50%;
+    object-fit:cover;
+    display:block;
+  }
+  .stats{
+    display:flex;
+    justify-content:space-between;
+    text-align:center;
+  }
+  .stats .stat{ display:flex; flex-direction:column; gap:2px; }
+  .stats .num{ font-size:16px; font-weight:600; }
+  .stats .label{ font-size:13px; color:var(--ig-secondary); }
+
+  .bio{ margin-top:16px; font-size:14px; line-height:1.4; }
+  .bio .name{ font-weight:600; }
+  .bio .handle{ color:var(--ig-secondary); }
+  .bio a.link{ color:#00376b; font-weight:600; }
+
+  .profile-actions{
+    display:flex;
+    gap:8px;
+    margin-top:16px;
+  }
+  .btn{
+    flex:1;
+    padding:7px 0;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:600;
+    border:1px solid var(--ig-border);
+    background:#efefef;
+    text-align:center;
+  }
+  .btn.primary{
+    background:var(--ig-blue);
+    color:#fff;
+    border-color:var(--ig-blue);
+  }
+  .btn.icon-only{ flex:0 0 44px; }
+
+  /* ============ HIGHLIGHTS ============ */
+  .highlights{
+    display:flex;
+    gap:18px;
+    padding:20px 16px 4px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .highlights::-webkit-scrollbar{ display:none; }
+  .highlight{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    flex:0 0 auto;
+    width:64px;
+  }
+  .highlight .circle{
+    width:64px; height:64px;
+    border-radius:50%;
+    border:1px solid var(--ig-border);
+    padding:2px;
+  }
+  .highlight .circle img{
+    width:100%; height:100%;
+    border-radius:50%;
+    object-fit:cover;
+    display:block;
+  }
+  .highlight span{
+    font-size:12px;
+    color:var(--ig-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:64px;
+  }
+
+  /* ============ TABS ============ */
+  .tabs{
+    display:flex;
+    border-top:1px solid var(--ig-border);
+    margin-top:16px;
+  }
+  .tabs button{
+    flex:1;
+    padding:12px 0;
+    background:none;
+    border:none;
+    border-top:1px solid transparent;
+    margin-top:-1px;
+    color:var(--ig-secondary);
+    font-size:20px;
+    display:flex;
+    justify-content:center;
+  }
+  .tabs button.active{
+    color:var(--ig-text);
+    border-top-color:var(--ig-text);
+  }
+
+  /* ============ GRID (CSS GRID) ============ */
+  .post-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:2px;
+  }
+  .post-grid .cell{
+    aspect-ratio:1/1;
+    background:#eee;
+    overflow:hidden;
+    position:relative;
+  }
+  .post-grid .cell img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .post-grid .cell .multi{
+    position:absolute;
+    top:8px; right:8px;
+    color:#fff;
+    font-size:14px;
+    filter:drop-shadow(0 0 2px rgba(0,0,0,.6));
+  }
+
+  /* ============ SCREEN 2: FOLLOWERS LIST ============ */
+  .search-wrap{ padding:10px 16px; border-bottom:1px solid var(--ig-border); }
+  .search-input{
+    width:100%;
+    background:#efefef;
+    border:none;
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:14px;
+  }
+  .user-list{ display:flex; flex-direction:column; }
+  .user-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 16px;
+  }
+  .user-row .u-avatar{
+    width:44px; height:44px;
+    border-radius:50%;
+    overflow:hidden;
+    flex:0 0 44px;
+  }
+  .user-row .u-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .user-row .u-info{ flex:1; min-width:0; }
+  .user-row .u-name{ font-size:14px; font-weight:600; }
+  .user-row .u-sub{ font-size:13px; color:var(--ig-secondary); }
+  .user-row .u-follow{
+    padding:6px 16px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    border:1px solid var(--ig-border);
+    background:#efefef;
+    flex:0 0 auto;
+  }
+  .user-row .u-follow.follow-back{ background:var(--ig-blue); color:#fff; border-color:var(--ig-blue); }
+
+  /* ============ SCREEN 3: EDIT PROFILE ============ */
+  .edit-profile{ padding:0 0 24px; }
+  .edit-avatar-block{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    padding:24px 16px;
+    border-bottom:1px solid var(--ig-border);
+  }
+  .edit-avatar-block img{
+    width:86px; height:86px;
+    border-radius:50%;
+    object-fit:cover;
+  }
+  .edit-avatar-block .change-photo{
+    color:var(--ig-blue);
+    font-size:14px;
+    font-weight:600;
+    background:none;
+    border:none;
+  }
+  .field{
+    display:grid;
+    grid-template-columns:110px 1fr;
+    align-items:center;
+    gap:12px;
+    padding:12px 16px;
+    border-bottom:1px solid var(--ig-border);
+  }
+  .field label{ font-size:14px; font-weight:600; color:var(--ig-text); }
+  .field input, .field textarea{
+    border:1px solid var(--ig-border);
+    border-radius:6px;
+    padding:8px 10px;
+    font-size:14px;
+    font-family:inherit;
+    resize:vertical;
+  }
+  .field.stacked{ grid-template-columns:1fr; gap:6px; }
+  .save-bar{ padding:16px; }
+  .save-bar .btn.primary{ width:100%; }
+
+  /* ============ SCREEN 4: EXPLORE ============ */
+  .explore-wrap{
+    display:flex;
+    flex:1;
+  }
+  .side-nav{
+    display:none;
+  }
+  .explore-main{ flex:1; display:flex; flex-direction:column; }
+  .explore-search{ padding:10px 16px; }
+  .explore-search input{
+    width:100%;
+    background:#efefef;
+    border:none;
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:14px;
+  }
+  .explore-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    grid-auto-rows:1fr;
+    gap:2px;
+  }
+  .explore-grid .cell{
+    position:relative;
+    overflow:hidden;
+    background:#eee;
+  }
+  .explore-grid .cell.tall{ grid-row:span 2; }
+  .explore-grid .cell img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .explore-grid .cell .play-icon{
+    position:absolute;
+    top:8px; right:8px;
+    width:16px; height:16px;
+    color:#fff;
+    filter:drop-shadow(0 0 2px rgba(0,0,0,.7));
+  }
+  .explore-grid .cell .caption{
+    position:absolute;
+    left:8px; bottom:8px;
+    color:#fff;
+    font-size:12px;
+    font-weight:600;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));
+  }
+
+  /* ============ BOTTOM NAV (mobile) ============ */
+  .bottom-nav{
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:10px 0;
+    border-top:1px solid var(--ig-border);
+    font-size:22px;
+    background:#fff;
+  }
+
+  /* ============================================================
+     RESPONSIVE / DESKTOP LAYOUT
+     ============================================================ */
+  @media (min-width: 768px){
+    .app{
+      max-width:var(--max-w);
+      border:1px solid var(--ig-border);
+      margin:24px auto;
+      min-height:auto;
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+
+    .screen-tabs button{ padding:14px 6px; font-size:13px; }
+
+    .topbar{ padding:14px 30px; }
+
+    .profile-header{ padding:40px 30px 0; }
+    .profile-top{
+      grid-template-columns:150px 1fr;
+      gap:80px;
+    }
+    .avatar-ring{ width:150px; height:150px; }
+    .stats{ justify-content:flex-start; gap:56px; text-align:left; margin-bottom:4px; }
+    .stats .stat{ flex-direction:row; gap:4px; align-items:baseline; }
+    .profile-actions{ max-width:280px; }
+    .btn{ flex:0 1 auto; padding:6px 18px; }
+
+    .bio{ font-size:16px; max-width:420px; }
+
+    .highlights{ padding:32px 30px 8px; gap:26px; }
+    .highlight, .highlight .circle{ width:77px; }
+    .highlight .circle{ height:77px; }
+
+    .tabs{ margin-top:28px; }
+    .tabs button{ font-size:12px; gap:6px; letter-spacing:.08em; }
+
+    .post-grid{ gap:28px; padding:0 0 40px; }
+
+    .bottom-nav{ display:none; }
+
+    .search-wrap, .user-row{ padding-left:30px; padding-right:30px; }
+
+    .edit-profile{ max-width:600px; margin:0 auto; }
+    .field{ grid-template-columns:160px 1fr; padding-left:30px; padding-right:30px; }
+    .edit-avatar-block{ padding:32px; }
+
+    .side-nav{
+      display:flex;
+      flex-direction:column;
+      gap:28px;
+      padding:24px 20px;
+      font-size:22px;
+      border-right:1px solid var(--ig-border);
+    }
+    .explore-search{ padding:16px 24px; }
+    .explore-grid{ gap:4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Screen switcher: lets you preview all 3 required screens in one file -->
+  <nav class="screen-tabs">
+    <button class="active" data-screen="profile">1 · Profile</button>
+    <button data-screen="followers">2 · Followers</button>
+    <button data-screen="edit">3 · Edit Profile</button>
+    <button data-screen="explore">4 · Explore</button>
+  </nav>
+
+  <!-- ===================== SCREEN 1 — PROFILE ===================== -->
+  <section class="screen active" id="screen-profile">
+
+    <header class="topbar">
+      <div class="username">
+        maya.codes <span style="font-size:12px;">▾</span>
+      </div>
+      <div class="icons">
+        <span>➕</span>
+        <span>☰</span>
+      </div>
+    </header>
+
+    <div class="profile-header">
+      <div class="profile-top">
+        <div class="avatar-ring">
+          <div class="avatar">
+            <img src="/image/WhatsApp Image 2026-07-30 at 4.05.03 AM (2).jpeg" alt="Profile photo">
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="num">128</span><span class="label">Posts</span></div>
+          <div class="stat"><span class="num">3,204</span><span class="label">Followers</span></div>
+          <div class="stat"><span class="num">412</span><span class="label">Following</span></div>
+        </div>
+      </div>
+
+      <div class="bio">
+        <div class="name">noor khan</div>
+        <div>us/un Designer ✨</div>
+        <div>cyber sucurity.</div>
+        <div class="handle">📍 peshwar, Pakistan</div>
+        <a class="link" href="#">noor khan.design</a>
+      </div>
+
+      <div class="profile-actions">
+        <button class="btn primary">Follow</button>
+        <button class="btn">Message</button>
+        <button class="btn icon-only">▾</button>
+      </div>
+
+      <div class="highlights">
+        <div class="highlight">
+          <div class="circle"><img src="/image/WhatsApp Image 2026-07-30 at 4.05.04 AM (2).jpeg""></div>
+          <span>Work</span>
+        </div>
+        <div class="highlight">
+          <div class="circle"><img src="https://picsum.photos/seed/h2/100" alt=""></div>
+          <span>Travel</span>
+        </div>
+        <div class="highlight">
+          <div class="circle"><img src="https://picsum.photos/seed/h3/100" alt=""></div>
+          <span>Sketches</span>
+        </div>
+        <div class="highlight">
+          <div class="circle"><img src="/image/WhatsApp Image 2026-07-30 at 4.05.03 AM (2).jpeg"=""></div>
+          <span>Studio</span>
+        </div>
+        <div class="highlight">
+          <div class="circle"><img src="/image/WhatsApp Image 2026-07-30 at 4.05.03 AM.jpeg""></div>
+          <span>Friends</span>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="active">⬛ POSTS</button>
+        <button>▶ REELS</button>
+        <button>👤 TAGGED</button>
+      </div>
+    </div>
+
+    <div class="post-grid">
+      <div class="cell"><img src="https://picsum.photos/seed/p1/400" alt=""></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p2/400" alt=""><span class="multi">▤</span></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p3/400" alt=""></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p4/400" alt=""></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p5/400" alt=""><span class="multi">▶</span></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p6/400" alt=""></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p7/400" alt=""></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p8/400" alt=""></div>
+      <div class="cell"><img src="https://picsum.photos/seed/p9/400" alt=""><span class="multi">▤</span></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <span>🏠</span><span>🔍</span><span>➕</span><span>▶</span><span>👤</span>
+    </nav>
+  </section>
+
+  <!-- ===================== SCREEN 2 — FOLLOWERS ===================== -->
+  <section class="screen" id="screen-followers">
+    <header class="topbar">
+      <button class="back-btn">←</button>
+      <div class="username" style="font-size:16px;">Followers</div>
+      <div style="width:20px;"></div>
+    </header>
+
+    <div class="search-wrap">
+      <input class="search-input" type="text" placeholder="Search">
+    </div>
+
+    <div class="user-list">
+      <div class="user-row">
+        <div class="u-avatar"><img src="https://i.pravatar.cc/100?img=12" alt=""></div>
+        <div class="u-info">
+          <div class="u-name">arif.dev</div>
+          <div class="u-sub">Arif Khan</div>
+        </div>
+        <button class="u-follow">Following</button>
+      </div>
+      <div class="user-row">
+        <div class="u-avatar"><img src="https://i.pravatar.cc/100?img=32" alt=""></div>
+        <div class="u-info">
+          <div class="u-name">sara_writes</div>
+          <div class="u-sub">Sara Ahmed · Follows you</div>
+        </div>
+        <button class="u-follow follow-back">Follow back</button>
+      </div>
+      <div class="user-row">
+        <div class="u-avatar"><img src="https://i.pravatar.cc/100?img=5" alt=""></div>
+        <div class="u-info">
+          <div class="u-name">bilal.codes</div>
+          <div class="u-sub">Bilal Hussain</div>
+        </div>
+        <button class="u-follow">Following</button>
+      </div>
+      <div class="user-row">
+        <div class="u-avatar"><img src="https://i.pravatar.cc/100?img=25" alt=""></div>
+        <div class="u-info">
+          <div class="u-name">hina.designs</div>
+          <div class="u-sub">Hina Raza · Follows you</div>
+        </div>
+        <button class="u-follow follow-back">Follow back</button>
+      </div>
+      <div class="user-row">
+        <div class="u-avatar"><img src="https://i.pravatar.cc/100?img=18" alt=""></div>
+        <div class="u-info">
+          <div class="u-name">omar_travels</div>
+          <div class="u-sub">Omar Sheikh</div>
+        </div>
+        <button class="u-follow">Following</button>
+      </div>
+      <div class="user-row">
+        <div class="u-avatar"><img src="https://i.pravatar.cc/100?img=41" alt=""></div>
+        <div class="u-info">
+          <div class="u-name">zara.arts</div>
+          <div class="u-sub">Zara Iqbal</div>
+        </div>
+        <button class="u-follow">Following</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 3 — EDIT PROFILE ===================== -->
+  <section class="screen" id="screen-edit">
+    <header class="topbar">
+      <button class="back-btn">✕</button>
+      <div class="username" style="font-size:16px;">Edit Profile</div>
+      <button style="background:none;border:none;color:var(--ig-blue);font-weight:600;">Done</button>
+    </header>
+
+    <div class="edit-profile">
+      <div class="edit-avatar-block">
+        <img src="https://i.pravatar.cc/300?img=47" alt="Profile photo">
+        <button class="change-photo">Change profile photo</button>
+      </div>
+
+      <div class="field">
+        <label>Name</label>
+        <input type="text" value="Maya Fernandes">
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" value="maya.codes">
+      </div>
+      <div class="field stacked">
+        <label>Bio</label>
+        <textarea rows="3">UI/UX Designer ✨
+Building small, useful things.</textarea>
+      </div>
+      <div class="field">
+        <label>Website</label>
+        <input type="text" value="mayacodes.design">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" value="maya@codes.design">
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" value="+92 300 1234567">
+      </div>
+
+      <div class="save-bar">
+        <button class="btn primary">Submit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SCREEN 4 — EXPLORE ===================== -->
+  <section class="screen" id="screen-explore">
+    <div class="explore-wrap">
+      <nav class="side-nav">
+        <span>🏠</span>
+        <span>🔍</span>
+        <span>▶</span>
+        <span>➕</span>
+        <span>❤</span>
+        <span>👤</span>
+      </nav>
+
+      <div class="explore-main">
+        <header class="topbar" style="border-bottom:none;">
+          <div class="username" style="font-size:16px;">Explore</div>
+        </header>
+
+        <div class="explore-search">
+          <input type="text" placeholder="Search">
+        </div>
+
+        <div class="explore-grid">
+          <div class="cell tall">
+            <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=400&h=800&fit=crop" alt="Mountain landscape">
+            <span class="play-icon">▶</span>
+          </div>
+          <div class="cell">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400&h=400&fit=crop" alt="Coffee cup">
+            <span class="play-icon">▶</span>
+          </div>
+          <div class="cell">
+            <img src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=400&h=400&fit=crop" alt="City street">
+          </div>
+          <div class="cell">
+            <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400&h=400&fit=crop" alt="Food plate">
+          </div>
+          <div class="cell">
+            <img src="https://i
